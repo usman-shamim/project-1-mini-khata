@@ -1,22 +1,61 @@
 # spec.md: WHAT we are building
 
 ## Goal
-(What problem does this solve, and for whom?)
+A small shop owner in Karachi keeps udhaar (credit) in a paper khata and makes mistakes. This page replaces the paper: it records every udhaar and payment per customer, enforces the shop's limits, and shows who owes how much. One page, one shop, no login.
 
 ## Features
--
+- Add a customer (name, phone, udhaar limit)
+- Add udhaar
+- Receive a payment
+- Show every customer with their balance
+- Each customer is shown as a card: name, phone, balance and limit, with "Add udhaar" and "Receive payment" buttons on the card (no transaction history view, no photo)
 
 ## Rules
 (Use the same numbers as client-brief.md.)
-- R1:
+
+- R1: A customer needs a name, a phone number and an udhaar limit (whole rupees, above 0). Two customers cannot have the same phone number.
+- R2: Udhaar and payment amounts are whole rupees, more than 0.
+- R3: Balance = all udhaar minus all payments. Each customer has a separate balance.
+- R4: New udhaar cannot take the balance above the limit. Exactly at the limit is allowed.
+- R5: A payment cannot be more than the balance.
+- R6: If something is refused, nothing changes and the page shows a clear message.
+- R7: The data is still there after refreshing the page.
 
 ## Edge cases
 (What can go wrong? What should the app do then?)
--
+
+- Empty or whitespace-only name: refused, "Enter a name."
+- Empty or whitespace-only phone: refused, "Enter a phone number."
+- Phone already used by another customer (after trimming): refused, "This phone number already belongs to another customer."
+- Limit is 0, negative, a decimal (e.g. 500.5) or not a number: refused, "Limit must be a whole number above 0."
+- Amount is 0, negative, a decimal (e.g. 100.5) or not a number: refused, "Amount must be a whole number above 0."
+- Udhaar or payment for a phone that has no customer: refused, "Customer not found."
+- Udhaar that would take the balance above the limit: refused with both numbers in the message, e.g. "Limit would be crossed: balance Rs 4,800, limit Rs 5,000, udhaar Rs 300."
+- Udhaar that brings the balance exactly to the limit: accepted.
+- Payment after a payment: room under the limit is freed again, so new udhaar up to the limit is accepted.
+- Payment equal to the balance: accepted, balance becomes 0.
+- Payment on a balance of 0: refused, "Payment is more than the balance (Rs 0)."
+- Two customers with the same name but different phones: allowed (phone is the identifier).
+- The date is a text field pre-filled with today, editable by the shop owner; a missing date falls back to today.
+- Saved data is missing, empty or corrupted (bad JSON): the page starts with an empty khata and does not crash.
+- Long names or phones: allowed, must not break the card layout.
+- After a refusal the balance, the customer list and saved data stay exactly as before (R6); a refusal is never saved.
+- After every accepted change the data is saved immediately, so closing the tab right after a change keeps it (R7).
 
 ## Not included
 (What are we NOT building?)
--
+
+- Login, online payment, SMS.
+- Photo of the customer (dropped from the first draft of the feature list).
+- Editing or deleting a customer, or deleting a single udhaar/payment.
+- Showing transaction history per customer (balance only).
+- Export, print, multiple shops, sync across devices.
+- Enforcing a phone number format (e.g. 0300-xxxxxxx); any non-empty text is accepted.
 
 ## Change log
-- Version 1: first version
+- Version 1: planned the app and wrote the spec, plan and tasks.
+
+## Assumptions to confirm
+- UI text is English, using the words already in the brief (Udhaar, Payment, Balance, Limit).
+- The date on udhaar/payment is a visible field pre-filled with today, not hidden.
+- Nothing beyond R1–R7 is reserved for now (tests.js has an unused T9 stub; it stays unused).
