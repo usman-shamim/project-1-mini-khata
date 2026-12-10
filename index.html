@@ -1,8 +1,179 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Mini Khata</title></head>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini Khata</title>
+<style>
+  :root {
+    --paper: #f7f5f0;
+    --surface: #ffffff;
+    --ink: #1e1c18;
+    --muted: #6b6760;
+    --line: #ddd9d0;
+    --accent: #1f6d4a;
+    --danger: #a32b1e;
+    --danger-bg: #fbeeea;
+    --ok-bg: #eaf4ee;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 24px 16px 64px;
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  .masthead, main { max-width: 700px; margin: 0 auto; }
+
+  h1 { font-size: 1.75rem; line-height: 1.2; margin: 0 0 4px; letter-spacing: -0.01em; }
+
+  .lede { margin: 0 0 28px; color: var(--muted); }
+
+  h2 { font-size: 1.125rem; margin: 0 0 12px; }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 28px;
+  }
+
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+
+  .field { display: flex; flex-direction: column; gap: 4px; }
+
+  label { font-size: 0.875rem; color: var(--muted); }
+
+  input, button { font: inherit; }
+
+  input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  input:focus-visible, button:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  button {
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 6px;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  button.secondary { background: var(--surface); color: var(--accent); }
+
+  button:active { transform: translateY(1px); }
+
+  .add-button { margin-top: 16px; }
+
+  .message { margin: 0 0 12px; padding: 10px 12px; border-radius: 6px; font-size: 0.9375rem; }
+  .message:empty { display: none; padding: 0; }
+  .message.error { background: var(--danger-bg); color: var(--danger); }
+  .message.ok { background: var(--ok-bg); color: var(--accent); }
+
+  .customers { list-style: none; margin: 0; padding: 0; }
+
+  .customer {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .name { margin: 0; font-weight: 600; }
+  .phone, .limit, .date-label { margin: 0; color: var(--muted); font-size: 0.875rem; }
+
+  .money { text-align: right; }
+
+  .balance {
+    margin: 0;
+    font-size: 1.375rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+
+  .action {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(90px, 1fr) minmax(130px, 1fr) auto auto;
+    gap: 8px;
+    align-items: center;
+    margin-top: 10px;
+  }
+
+  .empty { margin: 16px 0; color: var(--muted); }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px; height: 1px;
+    margin: -1px; padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (max-width: 560px) {
+    .action { grid-template-columns: 1fr 1fr; }
+    .action input { grid-column: span 1; }
+  }
+</style>
+</head>
 <body>
-  <h1>Mini Khata</h1>
-  <p>Not built yet. Write the specs first.</p>
+  <header class="masthead">
+    <h1>Mini Khata</h1>
+    <p class="lede">Who owes you how much, in one place.</p>
+  </header>
+
+  <main>
+    <section class="panel" aria-labelledby="add-heading">
+      <h2 id="add-heading">Add a customer</h2>
+      <form id="add-form" novalidate>
+        <div class="fields">
+          <div class="field">
+            <label for="name">Name</label>
+            <input id="name" name="name" type="text" autocomplete="off" required>
+          </div>
+          <div class="field">
+            <label for="phone">Phone</label>
+            <input id="phone" name="phone" type="text" inputmode="tel" autocomplete="off" required>
+          </div>
+          <div class="field">
+            <label for="limit">Udhaar limit (Rs)</label>
+            <input id="limit" name="limit" type="number" min="1" step="1" inputmode="numeric" required>
+          </div>
+        </div>
+        <button class="add-button" type="submit">Add customer</button>
+      </form>
+    </section>
+
+    <section aria-labelledby="list-heading">
+      <h2 id="list-heading">Customers</h2>
+      <p id="message" class="message" role="status" aria-live="polite"></p>
+      <ul id="customers" class="customers"></ul>
+      <p id="empty" class="empty">No customers yet. Add the first one above.</p>
+    </section>
+  </main>
+
+  <script src="logic.js"></script>
+  <script src="ui.js"></script>
 </body>
 </html>

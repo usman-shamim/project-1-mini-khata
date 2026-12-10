@@ -28,4 +28,25 @@ test("T8 (R3) Two customers have separate balances", () => {
 });
 
 // MY TESTS (write these after the client change)
-// test("T9 (R8) ...", () => { ... });
+test("T9 (R1) A customer with a blank name is refused", () => {
+  refused(createKhata().addCustomer({ name: "   ", phone: "0300-3", limit: 1000 }), "Blank name");
+});
+test("T10 (R1) A decimal limit is refused", () => {
+  refused(createKhata().addCustomer({ name: "Ali", phone: "0300-3", limit: 500.5 }), "Decimal limit");
+});
+test("T11 (R2) A decimal amount is refused", () => {
+  const k = shop(); refused(k.addUdhaar("0300-1", 100.5, "2026-12-01"), "Decimal amount"); equal(k.getBalance("0300-1"), 0, "Balance");
+});
+test("T12 (R5) A payment equal to the balance is accepted", () => {
+  const k = shop(); k.addUdhaar("0300-1", 800, "2026-12-01"); accepted(k.addPayment("0300-1", 800, "2026-12-02")); equal(k.getBalance("0300-1"), 0, "Balance");
+});
+test("T13 (R5, R6) A payment on a zero balance is refused", () => {
+  const k = shop(); refused(k.addPayment("0300-1", 1, "2026-12-02"), "Payment on zero"); equal(k.getBalance("0300-1"), 0, "Balance");
+});
+test("T14 (R3, R6) An unknown phone is refused and changes nothing", () => {
+  const k = shop(); refused(k.addUdhaar("0999", 100, "2026-12-01"), "Unknown udhaar"); refused(k.addPayment("0999", 100, "2026-12-01"), "Unknown payment"); equal(k.getBalance("0999"), 0, "Unknown balance");
+});
+test("T15 (R7) The saved data rebuilds the same balance", () => {
+  const k = shop(); k.addUdhaar("0300-1", 1200, "2026-12-01"); k.addPayment("0300-1", 200, "2026-12-02");
+  const reopened = createKhata(k.getData()); equal(reopened.getBalance("0300-1"), 1000, "Balance after reload");
+});
