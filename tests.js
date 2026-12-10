@@ -50,3 +50,16 @@ test("T15 (R7) The saved data rebuilds the same balance", () => {
   const k = shop(); k.addUdhaar("0300-1", 1200, "2026-12-01"); k.addPayment("0300-1", 200, "2026-12-02");
   const reopened = createKhata(k.getData()); equal(reopened.getBalance("0300-1"), 1000, "Balance after reload");
 });
+test("T16 (R10) Undo removes only the last entry", () => {
+  const k = shop(); k.addUdhaar("0300-1", 1500, "2026-12-01"); k.addUdhaar("0300-1", 500, "2026-12-02");
+  accepted(k.deleteLastEntry("0300-1"), "Undo last udhaar"); equal(k.getBalance("0300-1"), 1500, "Balance");
+});
+test("T17 (R10, R6) Undo that would cross the limit is refused", () => {
+  const loaded = createKhata({ customers: [{ name: "Ahmed", phone: "0300-1", limit: 5000, entries: [
+    { kind: "udhaar", amount: 5000, date: "2026-12-01" }, { kind: "payment", amount: 1000, date: "2026-12-02" },
+    { kind: "udhaar", amount: 2000, date: "2026-12-03" }, { kind: "payment", amount: 500, date: "2026-12-04" }] }] });
+  refused(loaded.deleteLastEntry("0300-1"), "Undo past the limit"); equal(loaded.getBalance("0300-1"), 5500, "Balance");
+});
+test("T18 (R10, R6) Undo with no entries is refused", () => {
+  const k = shop(); refused(k.deleteLastEntry("0300-1"), "Nothing to undo"); equal(k.getBalance("0300-1"), 0, "Balance");
+});

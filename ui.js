@@ -7,6 +7,8 @@ var emptyNote = document.getElementById("empty");
 var message = document.getElementById("message");
 var addForm = document.getElementById("add-form");
 var phoneInput = document.getElementById("phone");
+var total = document.getElementById("total");
+var search = document.getElementById("search");
 
 phoneInput.addEventListener("input", function () {
   var digits = phoneInput.value.replace(/\D/g, "");
@@ -44,10 +46,24 @@ function showMessage(text, kind) {
 }
 
 function render() {
-  var customers = khata.getData().customers.reverse();
+  var customers = khata.getData().customers;
+  var query = search.value.trim().toLowerCase();
+  var owed = customers.reduce(function (sum, customer) {
+    return sum + khata.getBalance(customer.phone);
+  }, 0);
+  total.textContent = "You are owed " + rupees(owed);
+
+  var visible = customers.slice().reverse().filter(function (customer) {
+    return !query || customer.name.toLowerCase().indexOf(query) > -1 || customer.phone.toLowerCase().indexOf(query) > -1;
+  });
+
   list.textContent = "";
-  emptyNote.hidden = customers.length > 0;
-  customers.forEach(function (customer) {
+  emptyNote.hidden = visible.length > 0;
+  emptyNote.textContent = query
+    ? "No customer matches \"" + query + "\"."
+    : "No customers yet. Add the first one above.";
+
+  visible.forEach(function (customer) {
     list.appendChild(customerRow(customer));
   });
 }
@@ -77,7 +93,37 @@ function customerRow(customer) {
   money.append(balance, limit);
 
   item.append(who, money, actions(customer));
+  if (customer.entries.length) item.appendChild(undoRow(customer));
   return item;
+}
+
+function undoRow(customer) {
+  var wrap = document.createElement("div");
+  wrap.className = "undo-row";
+
+  var last = customer.entries[customer.entries.length - 1];
+  var what = (last.kind === "udhaar" ? "udhaar" : "payment") + " of " + rupees(last.amount) + " on " + last.date;
+
+  var button = document.createElement("button");
+  button.type = "button";
+  button.className = "undo";
+  button.textContent = "Undo last";
+  button.addEventListener("click", function () {
+    if (!confirm("Undo " + what + "?")) return;
+
+    var result = khata.deleteLastEntry(customer.phone);
+    if (!result.ok) {
+      showMessage(result.error, "error");
+      return;
+    }
+
+    save();
+    render();
+    showMessage("Undid " + what + ".", "ok");
+  });
+
+  wrap.appendChild(button);
+  return wrap;
 }
 
 function actions(customer) {
@@ -148,6 +194,8 @@ function actions(customer) {
   form.append(amountLabel, amount, dateLabel, date, udhaar, payment);
   return form;
 }
+
+search.addEventListener("input", render);
 
 addForm.addEventListener("submit", function (event) {
   event.preventDefault();

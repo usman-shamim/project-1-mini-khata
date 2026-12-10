@@ -88,6 +88,21 @@ function createKhata(savedData) {
       return customer ? balanceOf(customer) : 0;
     },
 
+    deleteLastEntry: function (phone) {
+      const customer = find(phone);
+      if (!customer) return { ok: false, error: "Customer not found." };
+
+      const last = customer.entries[customer.entries.length - 1];
+      if (!last) return { ok: false, error: "Nothing to undo for " + customer.name + "." };
+
+      if (last.kind === "payment" && balanceOf(customer) + last.amount > customer.limit) {
+        return { ok: false, error: "Cannot undo: balance would cross the limit (Rs " + customer.limit + ")." };
+      }
+
+      customer.entries.pop();
+      return { ok: true };
+    },
+
     getData: function () {
       return {
         version: 1,

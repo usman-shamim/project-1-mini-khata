@@ -121,6 +121,22 @@
 
   .empty { margin: 16px 0; color: var(--muted); }
 
+  .list-bar { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .total { margin: 0 0 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  #search { margin-bottom: 12px; }
+
+  .undo-row { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
+
+  .undo {
+    min-height: 44px;
+    padding: 8px 12px;
+    background: transparent;
+    color: var(--muted);
+    border-color: var(--line);
+    font-weight: 500;
+  }
+
   .visually-hidden {
     position: absolute;
     width: 1px; height: 1px;
@@ -166,7 +182,11 @@
     </section>
 
     <section aria-labelledby="list-heading">
-      <h2 id="list-heading">Customers</h2>
+      <div class="list-bar">
+        <h2 id="list-heading">Customers</h2>
+        <p id="total" class="total">You are owed Rs 0</p>
+      </div>
+      <input id="search" type="search" placeholder="Search name or phone" aria-label="Search by name or phone">
       <p id="message" class="message" role="status" aria-live="polite"></p>
       <ul id="customers" class="customers"></ul>
       <p id="empty" class="empty">No customers yet. Add the first one above.</p>
