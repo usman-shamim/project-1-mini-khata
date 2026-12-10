@@ -6,6 +6,12 @@ var list = document.getElementById("customers");
 var emptyNote = document.getElementById("empty");
 var message = document.getElementById("message");
 var addForm = document.getElementById("add-form");
+var phoneInput = document.getElementById("phone");
+
+phoneInput.addEventListener("input", function () {
+  var digits = phoneInput.value.replace(/\D/g, "");
+  if (digits !== phoneInput.value) phoneInput.value = digits;
+});
 
 function readSaved() {
   try {

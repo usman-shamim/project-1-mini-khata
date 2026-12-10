@@ -26,6 +26,7 @@ A small shop owner in Karachi keeps udhaar (credit) in a paper khata and makes m
 
 - Empty or whitespace-only name: refused, "Enter a name."
 - Empty or whitespace-only phone: refused, "Enter a phone number."
+- Phone is digits only on the page: letters, spaces, dashes and symbols are stripped as they are typed, so a phone with text in it cannot be saved. The saved phone is digits only and a leading 0 is kept. `logic.js` still stores the exact string it is given, because the given tests call it directly with "0300-1".
 - Phone already used by another customer (after trimming): refused, "This phone number already belongs to another customer."
 - Limit is 0, negative, a decimal (e.g. 500.5) or not a number: refused, "Limit must be a whole number above 0."
 - Amount is 0, negative, a decimal (e.g. 100.5) or not a number: refused, "Amount must be a whole number above 0."
@@ -50,7 +51,7 @@ A small shop owner in Karachi keeps udhaar (credit) in a paper khata and makes m
 - Editing or deleting a customer, or deleting a single udhaar/payment.
 - Showing transaction history per customer (balance only).
 - Export, print, multiple shops, sync across devices.
-- Enforcing a phone number format (e.g. 0300-xxxxxxx); any non-empty text is accepted.
+- Checking that a phone number is real, reachable or the right length; the page only insists it is digits.
 
 ## Change log
 - Version 1: planned the app and wrote the spec, plan and tasks.

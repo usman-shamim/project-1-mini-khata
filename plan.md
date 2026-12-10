@@ -5,7 +5,7 @@
 
 - `index.html`: the page. Markup and CSS only, kept simple and phone-friendly. Three parts: the "Add customer" form, the customer cards, and one message bar for success/error text. Loads `logic.js` then `ui.js` with normal `<script>` tags.
 - `logic.js`: the rules only (R1–R7). No DOM, no `localStorage`, no `document`. Returns `{ ok, error }` objects.
-- `ui.js`: buttons, rendering and saving. Reads/writes `localStorage`. Calls `logic.js`; never decides a rule itself (it only prints `error` from refused results).
+- `ui.js`: buttons, rendering and saving. Reads/writes `localStorage`. Keeps the phone field to digits only while it is typed, so the rules never see letters. Calls `logic.js`; never decides a rule itself (it only prints `error` from refused results).
 - `tests.js`: T1–T8 stay exactly as given. My own tests go at the bottom, after the existing `// MY TESTS` comment, as T9, T10, ...
 - `tests.html`, `test-tool.js`: not changed.
 
